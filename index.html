@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAFIZ - Analisis BTC & Forex</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#eee;font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:1000px;margin:auto;padding:16px}h1{margin:8px 0;color:#fff;letter-spacing:2px}h2{font-size:1.1rem;margin-top:0}
+.card{background:#0c0c0c;border:1px solid #262626;border-radius:12px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#161616;border-radius:8px;padding:10px}.stat small{color:#999;display:block}.stat b{font-size:1.15rem}
+select,button{background:#161616;color:#eee;border:1px solid #444;border-radius:8px;padding:10px;font-size:1rem}
+button{cursor:pointer}.up{color:#2ed573}.down{color:#ff6b6b}.flat{color:#fff}
+#chart{height:480px}iframe{border:0;width:100%;height:100%}li{margin:6px 0}
+.js .slide{display:none}.slide{margin-top:8px;background:#161616;border-radius:10px;padding:16px;min-height:130px;animation:in .5s}.js .slide.on{display:block}.slide b{display:block;margin-bottom:6px;font-size:1.1rem}
+@keyframes in{from{opacity:0;transform:translateX(30px)}}.nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+nav.menu{position:sticky;top:0;background:#000;display:flex;gap:8px;padding:8px 0;z-index:2}nav.menu a{flex:1;text-align:center;color:#eee;text-decoration:none;border:1px solid #444;border-radius:20px;padding:8px}
+.card{scroll-margin-top:60px}#chart{height:380px!important}
+body{background:#000 linear-gradient(#0f2a1a55 1px,transparent 1px) 0 0/100% 32px}
+h1{font-family:ui-monospace,Menlo,monospace;color:#fff}
+.card{border-color:#163a26;box-shadow:0 0 18px #2ed57314}#live:empty{display:none}#live{font-family:ui-monospace,Menlo,monospace}
+#meter{height:14px;border-radius:9px;background:linear-gradient(90deg,#ff6b6b,#f7b731,#2ed573);position:relative;margin:12px 0 4px}
+#pin{position:absolute;top:-5px;left:50%;width:6px;height:24px;margin-left:-3px;background:#fff;border-radius:3px;transition:left 1s}
+.ends{display:flex;justify-content:space-between;color:#999;font-size:.85rem}
+input{width:100%;background:#161616;color:#eee;border:1px solid #444;border-radius:8px;padding:10px;font-size:16px}
+#open{position:fixed;right:12px;top:12px;z-index:3}
+aside{position:fixed;inset:0 auto 0 0;width:240px;background:#0c0c0c;border-right:1px solid #163a26;padding:16px;display:flex;flex-direction:column;gap:8px;z-index:5;transform:translateX(-100%);visibility:hidden;transition:.25s}
+aside button{text-align:left}aside button.on{border-color:#2ed573;color:#2ed573}aside.show{transform:none;visibility:visible}
+#shade{position:fixed;inset:0;background:#000a;z-index:4;display:none}aside.show+#shade{display:block}
+@media(min-width:800px){aside{transform:none;visibility:visible}body{padding-left:240px}#open{display:none}}
+.widget{height:70vh}
+/* liquid glass */
+body{background:#000;min-height:100vh}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 20% 25%,#5a5f6e66,transparent 32%),radial-gradient(circle at 80% 45%,#3b4a6b66,transparent 34%),radial-gradient(circle at 40% 80%,#55506a55,transparent 32%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-5%) scale(1.1)}}
+.card,aside,#open,button,select,input,.stat,.slide{background:linear-gradient(135deg,#ffffff1c,#ffffff08);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff38,0 8px 28px #0006;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.card{border-radius:22px;margin:10px 0}.stat,.slide{border-radius:14px;box-shadow:inset 0 1px 0 #ffffff22;-webkit-backdrop-filter:none;backdrop-filter:none}
+button,select,input{border-radius:14px}option{background:#111}
+aside{background:#14141ab3}aside button.on{border-color:#fff;color:#fff;background:#ffffff30}
+#open{position:static}.top{display:flex;justify-content:space-between;align-items:center}
+#stats,#pred{grid-template-columns:1fr 1fr}
+#pasar select{flex:1;min-width:0;padding:10px 4px;font-size:16px}#pasar{display:flex;flex-wrap:wrap;gap:6px}#pasar #reload{width:100%}#pasar p{width:100%;margin:2px 0}
+main>.card:last-child{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#999;font-size:.8rem}
+@media(min-width:1100px){main{max-width:1200px}#p-home:not([hidden]){display:grid;grid-template-columns:1.8fr 1fr;gap:0 12px;align-items:start}#pasar{grid-column:1/-1}#p-home>.card:nth-child(2){grid-column:1;grid-row:2}#result:not([hidden]){display:contents}#result>.card:nth-child(1){grid-column:1;grid-row:3}#result>.card:nth-child(2){grid-column:2;grid-row:2}#result>.card:nth-child(3){grid-column:2;grid-row:3}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
+</head>
+<body>
+<aside id="side"><select id="lang" aria-label="Bahasa / Language"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select><button data-p="home">Analisis & grafik</button><button data-p="sesi">Jam sesi</button><button data-p="kalk">Kalkulator risiko</button><button data-p="alarm">Alarm harga</button><button data-p="berita">Berita pasar</button><button data-p="kalender">Kalender ekonomi</button><button data-p="faktor">Faktor fundamental</button></aside><div id="shade"></div>
+<main>
+<p id="nojs" style="border:1px solid #ff6b6b;border-radius:10px;padding:12px">JavaScript tidak jalan di tampilan ini, jadi grafik dan data tidak muncul. Buka web ini lewat link online di Safari atau Chrome.</p>
+<div class="top"><h1>HAFIZ</h1><button id="open" aria-label="Menu">☰ Menu</button></div>
+<section class="page" id="p-home">
+<div class="card" id="pasar">
+<select id="pair" aria-label="Pilih pasar"></select>
+<select id="days" aria-label="Rentang prediksi"><option value="1">1 hari</option><option value="7" selected>7 hari</option><option value="30">30 hari</option></select>
+<select id="tf" aria-label="Interval grafik"><option value="1" selected>1 menit</option><option value="5">5 menit</option><option value="60">1 jam</option><option value="D">Harian</option></select>
+<button id="reload">Perbarui</button>
+<p id="live" style="font-size:1.6rem;font-weight:700;margin:8px 0"></p>
+<p id="status"></p>
+</div>
+<div class="card"><h2>Trading live</h2><div id="chart"></div></div>
+<div id="result" hidden>
+<div class="card"><h2>Indikator (data harian)</h2><div class="grid" id="stats"></div></div>
+<div class="card"><h2>Kenapa cenderung naik / turun?</h2><div id="meter"><div id="pin"></div></div><div class="ends"><span>Jual</span><span>Netral</span><span>Beli</span></div><h3 id="verdict"></h3><ul id="reasons"></ul></div>
+<div class="card"><h2>Prediksi</h2><div class="grid" id="pred"></div><p id="note"></p></div>
+</div>
+</section>
+<section class="page" id="p-sesi" hidden><div class="card"><h2>Jam sesi forex</h2><div class="grid" id="sesi"></div><p>Jam buka perkiraan, belum memperhitungkan hari libur.</p></div></section>
+<section class="page" id="p-kalk" hidden><div class="card"><h2>Kalkulator risiko</h2><div class="grid">
+<label>Modal (USD)<input id="cap" type="number" inputmode="decimal" value="100"></label>
+<label>Risiko per transaksi (%)<input id="risk" type="number" inputmode="decimal" value="1"></label>
+<label>Jarak stop loss (%)<input id="stop" type="number" inputmode="decimal" value="2"></label></div><p id="calc"></p></div>
+</section>
+<section class="page" id="p-alarm" hidden><div class="card"><h2>Alarm harga BTC</h2><label>Target harga (USD)<input id="target" type="number" inputmode="decimal"></label><p><button id="set">Pasang alarm</button></p><p id="alarm">Belum ada alarm. Alarm hanya jalan selama web terbuka dan BTC/USD dipilih.</p></div></section>
+<section class="page" id="p-berita" hidden><div class="card"><h2>Berita pasar</h2><div class="widget" id="w-berita"></div></div></section>
+<section class="page" id="p-kalender" hidden><div class="card"><h2>Kalender ekonomi</h2><div class="widget" id="w-kalender"></div></div></section>
+<section class="page" id="p-faktor" hidden><div class="card" id="faktor"><h2>Faktor fundamental yang menggerakkan harga</h2>
+<div id="slider">
+<div class="slide"><b>Suku bunga The Fed:</b> naik/hawkish biasanya menguatkan dolar dan menekan BTC; turun/dovish biasanya sebaliknya.</div>
+<div class="slide"><b>Inflasi (CPI) dan tenaga kerja (NFP):</b> angka yang jauh dari perkiraan sering memicu gerakan tajam.</div>
+<div class="slide"><b>Arus dana ETF Bitcoin:</b> dana masuk menambah permintaan, dana keluar menambah tekanan jual.</div>
+<div class="slide"><b>Sentimen risiko:</b> saat pasar panik, aset berisiko seperti BTC sering dijual.</div>
+<div class="slide"><b>Regulasi dan berita:</b> larangan, peretasan, atau kebangkrutan bursa cenderung menekan harga.</div>
+<div class="slide"><b>Halving dan pasokan:</b> pasokan BTC baru berkurang berkala, tetapi tidak menjamin harga naik.</div>
+<div class="slide"><b>Bank sentral lain (ECB, BoJ, BoE):</b> selisih suku bunga dengan AS memengaruhi pasangan forex.</div>
+</div><div class="nav"><button id="prev" aria-label="Sebelumnya">‹</button><span id="no"></span><button id="pause">Jeda</button><button id="next" aria-label="Berikutnya">›</button></div>
+<p>Alasan otomatis di atas bersifat teknikal. Analisis otomatis tidak memperhitungkan berita; cek menu Berita dan Kalender ekonomi untuk penyebab fundamental hari ini.</p></div>
+</section>
+<div class="card"><b>Peringatan:</b> Ini alat belajar, bukan saran keuangan. Prediksi bisa salah dan trading berisiko kehilangan modal.</div>
+</main>
+<script>
+let LANG="id";try{LANG=localStorage.getItem("lang")||"id"}catch(e){}
+try{LANG=new URLSearchParams(location.search).get("lang")||LANG}catch(e){}
+document.documentElement.classList.add("js");document.getElementById("nojs").remove();
+// [label, simbol TradingView, mata uang dasar, mata uang lawan]
+const PAIRS=[["BTC/USD","BINANCE:BTCUSDT"],["EUR/USD","FX:EURUSD","EUR","USD"],["GBP/USD","FX:GBPUSD","GBP","USD"],["USD/JPY","FX:USDJPY","USD","JPY"],["USD/CHF","FX:USDCHF","USD","CHF"],["AUD/USD","FX:AUDUSD","AUD","USD"],["USD/CAD","FX:USDCAD","USD","CAD"],["NZD/USD","FX:NZDUSD","NZD","USD"],["USD/IDR","FX_IDC:USDIDR","USD","IDR"],["EUR/JPY","FX:EURJPY","EUR","JPY"],["GBP/JPY","FX:GBPJPY","GBP","JPY"],["EUR/GBP","FX:EURGBP","EUR","GBP"]];
+const $=id=>document.getElementById(id);
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sma=(c,n)=>avg(c.slice(-n));
+function emaSeries(c,n){const k=2/(n+1);let e=c[0];return c.map(x=>e=x*k+e*(1-k));}
+function rsi(c,n=14){let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],u=Math.max(d,0),w=Math.max(-d,0);if(i<=n){g+=u/n;l+=w/n}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+w)/n}}return g+l===0?50:100*g/(g+l);}
+function analyze(c){
+ const p=c.at(-1),s20=sma(c,20),s50=sma(c,50),r=rsi(c),a=emaSeries(c,12),b=emaSeries(c,26),m=a.map((x,i)=>x-b[i]),h=m.at(-1)-emaSeries(m,9).at(-1),mom=(p/c.at(-8)-1)*100;
+ let score=0;const why=[];
+ const add=(v,t)=>{score+=v;why.push([v,t])};
+ add(p>s20?1:-1,`Harga ${p>s20?"di atas":"di bawah"} rata-rata 20 periode: tren pendek ${p>s20?"menguat":"melemah"}.`);
+ add(s20>s50?1:-1,`Rata-rata 20 ${s20>s50?"di atas":"di bawah"} rata-rata 50: tren menengah ${s20>s50?"naik":"turun"}.`);
+ add(h>0?1:-1,`MACD ${h>0?"positif: dorongan beli menguat":"tidak positif: dorongan jual lebih terasa"}.`);
+ if(r>70)add(-1,"RSI di atas 70: jenuh beli, rawan koreksi.");else if(r<30)add(1,"RSI di bawah 30: jenuh jual, berpeluang memantul.");else add(0,"RSI di area netral (30-70).");
+ add(mom>0?1:-1,`Perubahan 7 periode ${mom.toFixed(2)}%: momentum ${mom>0?"positif":"negatif atau datar"}.`);
+ return {p,s20,s50,r,h,mom,score,why,dir:score>=2?1:score<=-2?-1:0};
+}
+function backtest(c,d){let n=0,ok=0,up=0;for(let i=60;i+d<c.length;i+=d){const x=analyze(c.slice(0,i+1));if(!x.dir)continue;n++;const move=Math.sign(c[i+d]-c[i]);if(move===x.dir)ok++;if(move>0)up++;}return {n,ok,up};}
+function range(c,d){const ret=c.slice(-91).map((x,i,a)=>i?Math.log(x/a[i-1]):null).slice(1),mu=avg(ret),sd=Math.sqrt(avg(ret.map(x=>(x-mu)**2))),w=1.28*sd*Math.sqrt(d);return [c.at(-1)*Math.exp(-w),c.at(-1)*Math.exp(w)];}
+const fmt=x=>x.toLocaleString("id-ID",{maximumFractionDigits:x<10?5:2});
+async function getJSON(u){const r=await Promise.race([fetch(u),new Promise((_,no)=>setTimeout(()=>no(new Error("waktu habis")),15000))]);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+async function load(P){
+ if(!P[2]){const k=await getJSON("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000");const done=k.filter(x=>x[6]<Date.now());return {c:done.map(x=>+x[4]),date:new Date(done.at(-1)[0]).toISOString().slice(0,10),src:"Binance (BTC/USDT, mendekati BTC/USD)"};}
+ const start=new Date(Date.now()-1000*864e5).toISOString().slice(0,10);
+ const j=await getJSON(`https://api.frankfurter.dev/v1/${start}..?from=${P[2]}&to=${P[3]}`);
+ const t=Object.keys(j.rates).sort();return {c:t.map(x=>j.rates[x][P[3]]),date:t.at(-1),src:"Frankfurter (kurs referensi harian, bukan harga live)"};
+}
+const stat=(l,v,cls="")=>`<div class="stat"><small>${l}</small><b class="${cls}">${v}</b></div>`;
+function chart(sym){$("chart").innerHTML=`<iframe title="Grafik" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=${$("tf").value}&theme=dark&style=1&locale=${LANG==="en"?"en":"id"}&toolbarbg=000000"></iframe>`;}
+let ws,last;
+function live(P){
+ if(ws){ws.onmessage=ws.onclose=null;ws.close();ws=null}
+ last=0;const el=$("live");el.className="";
+ if(P[2]){el.textContent="";return}
+ el.textContent="Menghubungkan...";
+ ws=new WebSocket("wss://data-stream.binance.vision/ws/btcusdt@miniTicker");
+ ws.onmessage=e=>{const p=+JSON.parse(e.data).c;el.textContent=`BTC $${fmt(p)} ${p>last&&last?"▲":p<last?"▼":""}`;if(last&&p!==last)el.className=p>last?"up":"down";last=p;check(p)};
+ ws.onclose=()=>{el.textContent="Terputus";el.className=""};
+}
+let req=0;
+async function run(auto){
+ auto=auto===true;
+ const P=PAIRS[$("pair").value],d=+$("days").value,id=++req;if(!auto){chart(P[1]);live(P);$("result").hidden=true;$("status").textContent="Memuat data...";}
+ try{
+  const {c,date,src}=await load(P);if(id!==req)return;if(c.length<100)throw new Error("data kurang");
+  const x=analyze(c),[lo,hi]=range(c,d),t=backtest(c,d);
+  $("status").textContent=`Data ${date} · dicek ${new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}`;
+  $("stats").innerHTML=stat("Harga penutupan",fmt(x.p))+stat("SMA 20",fmt(x.s20))+stat("SMA 50",fmt(x.s50))+stat("RSI 14",x.r.toFixed(1))+stat("Histogram MACD",fmt(x.h))+stat("Momentum 7 periode",x.mom.toFixed(2)+"%",x.mom>0?"up":"down");
+  const label=x.dir>0?"CENDERUNG NAIK":x.dir<0?"CENDERUNG TURUN":"NETRAL / BELUM JELAS",cls=x.dir>0?"up":x.dir<0?"down":"flat";
+  $("verdict").textContent=`${label} (skor ${x.score})`;$("verdict").className=cls;
+  $("pin").style.left=(50+x.score*10)+"%";
+  $("reasons").innerHTML=x.why.map(([v,s])=>`<li class="${v>0?"up":v<0?"down":"flat"}">${s}</li>`).join("");
+  $("pred").innerHTML=stat("Arah perkiraan",label,cls)+stat("Batas bawah (perkiraan 80%)",fmt(lo))+stat("Batas atas (perkiraan 80%)",fmt(hi))+stat("Akurasi arah historis",t.n?`${(100*t.ok/t.n).toFixed(1)}% (${t.ok}/${t.n})`:"Belum ada sampel");
+  $("note").textContent=`Prediksi untuk ${d} hari data ke depan. ${t.n?`Sebagai pembanding, pada sampel yang sama harga naik ${(100*t.up/t.n).toFixed(1)}% dari waktu. `:""}${t.n<30?"Sampel sedikit, angka akurasi kurang bisa dipercaya. ":""}Akurasi sekitar 50% setara lempar koin. Rentang dihitung dari volatilitas 90 periode terakhir dan bisa ditembus.`;
+  $("result").hidden=false;
+ }catch(e){if(id===req)$("status").textContent=auto?"Gagal refresh, data lama.":"Gagal memuat data.";}
+}
+$("pair").innerHTML=PAIRS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+$("tf").onchange=()=>chart(PAIRS[$("pair").value][1]);
+$("pair").onchange=$("days").onchange=$("reload").onclick=run;
+run();
+setInterval(()=>{if(!document.hidden)run(true)},300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)run(true)});
+const WIDGET={berita:["timeline",{feedMode:"all_symbols",displayMode:"regular"}],kalender:["events",{countryFilter:"us,eu,gb,jp,au,ca,ch,nz,id",importanceFilter:"0,1"}]};
+function widget(i){const el=$("w-"+i);if(!WIDGET[i]||el.firstChild)return;const [t,o]=WIDGET[i],c=encodeURIComponent(JSON.stringify({...o,colorTheme:"dark",width:"100%",height:"100%",locale:LANG==="en"?"en":"id"}));el.innerHTML=`<iframe title="${i}" src="https://s.tradingview.com/embed-widget/${t}/?locale=${LANG==="en"?"en":"id"}#${c}"></iframe>`}
+function go(i){widget(i);document.querySelectorAll(".page").forEach(e=>e.hidden=e.id!=="p-"+i);document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.p===i));$("side").classList.remove("show");scrollTo(0,0)}
+document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+$("open").onclick=()=>$("side").classList.add("show");$("shade").onclick=()=>$("side").classList.remove("show");go("home");
+function sessions(now=new Date()){$("sesi").innerHTML=[["Sydney","Australia/Sydney",7],["Tokyo","Asia/Tokyo",9],["London","Europe/London",8],["New York","America/New_York",8]].map(([n,z,o])=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:z,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(x=>[x.type,x.value]));const on=!["Sat","Sun"].includes(p.weekday)&&+p.hour>=o&&+p.hour<o+9;return stat(`${n} (${p.hour}:${p.minute})`,on?"BUKA":"TUTUP",on?"up":"down")}).join("")}
+sessions();setInterval(sessions,30000);
+var target=0,above;
+$("set").onclick=()=>{target=+$("target").value;above=undefined;$("alarm").textContent=target>0?`Alarm aktif di $${fmt(target)}. Biarkan web terbuka dengan BTC/USD dipilih.`:"Isi target harga dulu."};
+function check(p){if(!(target>0))return;const a=p>=target;if(above===undefined){above=a;return}if(a!==above){$("alarm").textContent=`BTC menyentuh $${fmt(target)} (harga $${fmt(p)}).`;target=0;go("alarm");navigator.vibrate?.(500)}}
+function calc(){const c=+$("cap").value,k=+$("risk").value,t=+$("stop").value;$("calc").textContent=c>0&&k>0&&t>0?`Rugi maksimal: $${fmt(c*k/100)}. Nilai posisi: $${fmt(c*k/t)} (belum termasuk biaya dan slippage).`:"Isi semua angka dengan benar.";}
+["cap","risk","stop"].forEach(i=>$(i).oninput=calc);calc();
+const sl=document.querySelectorAll(".slide");let n=0,play=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+function show(k){n=(k+sl.length)%sl.length;sl.forEach((e,i)=>e.classList.toggle("on",i===n));$("no").textContent=`${n+1} / ${sl.length}`}
+const label=()=>$("pause").textContent=play?"Jeda":"Putar";
+$("prev").onclick=()=>show(n-1);$("next").onclick=()=>show(n+1);$("pause").onclick=()=>{play=!play;label()};
+setInterval(()=>{if(play)show(n+1)},5000);show(0);label();
+const DICT=[["1 hari", "1 day"], ["7 hari", "7 days"], ["30 hari", "30 days"], ["1 menit", "1 min"], ["Analisis otomatis tidak memperhitungkan berita; cek menu Berita dan Kalender ekonomi untuk penyebab fundamental hari ini.", "The automatic analysis ignores news; check Market news and Economic calendar for today's fundamental drivers."], ["Ini alat belajar, bukan saran keuangan. Prediksi bisa salah dan trading berisiko kehilangan modal.", "This is a learning tool, not financial advice. Forecasts can be wrong and trading risks losing your capital."], ["naik/hawkish biasanya menguatkan dolar dan menekan BTC; turun/dovish biasanya sebaliknya.", "hikes or hawkish tone usually strengthen the dollar and pressure BTC; cuts or dovish tone usually do the opposite."], ["Belum ada alarm. Alarm hanya jalan selama web terbuka dan BTC/USD dipilih.", "No alert yet. Alerts only work while this page is open with BTC/USD selected."], ["Rentang dihitung dari volatilitas 90 periode terakhir dan bisa ditembus.", "The range uses the last 90 periods of volatility and can be broken."], ["larangan, peretasan, atau kebangkrutan bursa cenderung menekan harga.", "bans, hacks or exchange failures tend to pressure prices."], ["pasokan BTC baru berkurang berkala, tetapi tidak menjamin harga naik.", "new BTC supply drops periodically, but this does not guarantee higher prices."], ["dana masuk menambah permintaan, dana keluar menambah tekanan jual.", "inflows add demand, outflows add selling pressure."], ["angka yang jauh dari perkiraan sering memicu gerakan tajam.", "figures far from expectations often trigger sharp moves."], ["saat pasar panik, aset berisiko seperti BTC sering dijual.", "in a panic, risk assets like BTC are often sold."], ["Harga di bawah rata-rata 20 periode: tren pendek melemah.", "Price is below the 20-period average: short trend weakening."], ["selisih suku bunga dengan AS memengaruhi pasangan forex.", "rate differences with the US affect forex pairs."], ["Harga di atas rata-rata 20 periode: tren pendek menguat.", "Price is above the 20-period average: short trend strengthening."], ["Rata-rata 20 di bawah rata-rata 50: tren menengah turun.", "20 average is below the 50 average: medium trend down."], ["Rata-rata 20 di atas rata-rata 50: tren menengah naik.", "20 average is above the 50 average: medium trend up."], ["Jam buka perkiraan, belum memperhitungkan hari libur.", "Approximate hours; holidays are not included."], ["Sebagai pembanding, pada sampel yang sama harga naik ", "For comparison, in the same samples price rose "], ["Sampel sedikit, angka akurasi kurang bisa dipercaya.", "Few samples, so the accuracy figure is unreliable."], ["RSI di bawah 30: jenuh jual, berpeluang memantul.", "RSI below 30: oversold, bounce possible."], ["MACD tidak positif: dorongan jual lebih terasa.", "MACD not positive: selling pressure is stronger."], ["Biarkan web terbuka dengan BTC/USD dipilih.", "Keep this page open with BTC/USD selected."], ["Faktor fundamental yang menggerakkan harga", "Fundamental factors that move prices"], ["Alasan otomatis di atas bersifat teknikal.", "The automatic reasons are technical only."], ["RSI di atas 70: jenuh beli, rawan koreksi.", "RSI above 70: overbought, correction risk."], ["Akurasi sekitar 50% setara lempar koin.", "Accuracy near 50% is no better than a coin flip."], ["Inflasi (CPI) dan tenaga kerja (NFP):", "Inflation (CPI) and jobs (NFP):"], ["MACD positif: dorongan beli menguat.", "MACD positive: buying pressure is stronger."], ["(belum termasuk biaya dan slippage)", "(excluding fees and slippage)"], ["Bank sentral lain (ECB, BoJ, BoE):", "Other central banks (ECB, BoJ, BoE):"], ["Kenapa cenderung naik / turun?", "Why is it leaning up / down?"], ["Isi semua angka dengan benar.", "Enter valid numbers."], ["momentum negatif atau datar.", "negative or flat momentum."], ["RSI di area netral (30-70).", "RSI in the neutral zone (30-70)."], ["Batas bawah (perkiraan 80%)", "Lower bound (80% estimate)"], ["Batas atas (perkiraan 80%)", "Upper bound (80% estimate)"], ["Gagal refresh, data lama.", "Refresh failed, showing old data."], ["Risiko per transaksi (%)", "Risk per trade (%)"], ["Indikator (data harian)", "Indicators (daily data)"], ["Arus dana ETF Bitcoin:", "Bitcoin ETF flows:"], ["Isi target harga dulu.", "Enter a target price first."], [" hari data ke depan. ", " data days. "], ["Akurasi arah historis", "Historical direction accuracy"], ["Regulasi dan berita:", "Regulation and news:"], ["Halving dan pasokan:", "Halving and supply:"], ["NETRAL / BELUM JELAS", "NEUTRAL / UNCLEAR"], ["Suku bunga The Fed:", "Fed interest rates:"], ["Jarak stop loss (%)", "Stop loss distance (%)"], ["Perubahan 7 periode", "7-period change"], ["Faktor fundamental", "Fundamental factors"], ["Target harga (USD)", "Target price (USD)"], ["Gagal memuat data.", "Failed to load data."], ["Momentum 7 periode", "7-period momentum"], ["Analisis & grafik", "Analysis & chart"], ["Kalkulator risiko", "Risk calculator"], ["momentum positif.", "positive momentum."], ["Kalender ekonomi", "Economic calendar"], ["Prediksi 30 hari", "30-day forecast"], ["Sentimen risiko:", "Risk sentiment:"], ["Menghubungkan...", "Connecting..."], ["Belum ada sampel", "No samples yet"], ["Alarm harga BTC", "BTC price alert"], ["Prediksi 1 hari", "1-day forecast"], ["Prediksi 7 hari", "7-day forecast"], ["Prediksi untuk ", "Forecast for the next "], ["Harga penutupan", "Closing price"], ["CENDERUNG TURUN", "LEANING DOWN"], ["Jam sesi forex", "Forex session hours"], ["Grafik 1 menit", "1-minute chart"], ["Rugi maksimal:", "Maximum loss:"], ["Alarm aktif di", "Alert set at"], ["Memuat data...", "Loading data..."], ["Histogram MACD", "MACD histogram"], ["CENDERUNG NAIK", "LEANING UP"], ["Arah perkiraan", "Expected direction"], ["Nilai posisi:", "Position value:"], ["Berita pasar", "Market news"], ["Pasang alarm", "Set alert"], [" dari waktu.", " of the time."], ["Alarm harga", "Price alert"], ["Trading live", "Live trading"], ["Modal (USD)", "Capital (USD)"], [" menyentuh ", " reached "], ["Peringatan:", "Warning:"], [" · dicek ", " · checked "], ["Jam sesi", "Session hours"], ["Perbarui", "Refresh"], ["Prediksi", "Forecast"], ["Terputus", "Disconnected"], ["5 menit", "5 minutes"], ["(harga ", "(price "], ["Harian", "Daily"], ["Netral", "Neutral"], ["(skor ", "(score "], ["1 jam", "1 hour"], ["Putar", "Play"], ["TUTUP", "CLOSED"], ["Data ", "Data "], ["Menu", "Menu"], ["Jual", "Sell"], ["Beli", "Buy"], ["Jeda", "Pause"], ["BUKA", "OPEN"]];
+function tr(n){if(n.nodeType===3){if(n.parentElement.closest("script,style,#lang"))return;let t=n.nodeValue.replace(/\s+/g," "),o=t;const hit=[];[...DICT].sort((x,y)=>y[0].length-x[0].length).forEach(([a,b])=>{if(t.includes(a)){t=t.split(a).join("\u0001"+hit.length+"\u0001");hit.push(b)}});t=t.replace(/\u0001(\d+)\u0001/g,(_,i)=>hit[i]);if(t!==o)n.nodeValue=t}else n.childNodes.forEach(tr)}
+$("lang").value=LANG;
+$("lang").onchange=()=>{const v=$("lang").value;try{localStorage.setItem("lang",v)}catch(e){}const u=new URL(location.href);u.searchParams.set("lang",v);location.href=u.href};
+if(LANG==="en"){document.documentElement.lang="en";tr(document.body);new MutationObserver(m=>m.forEach(x=>x.type==="characterData"?tr(x.target):x.addedNodes.forEach(tr))).observe(document.body,{subtree:true,childList:true,characterData:true})}
+</script>
+</body>
+</html>
