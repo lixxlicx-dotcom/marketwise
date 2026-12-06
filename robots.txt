@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marketwise-ruddy.vercel.app/sitemap.xml
