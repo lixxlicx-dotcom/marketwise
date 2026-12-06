@@ -90,6 +90,7 @@ html.light main>#warn.card{background:none;box-shadow:none;-webkit-backdrop-filt
 html.light :is(.stat small,.ends){color:#363b4a}
 @media(max-width:799px){body::before,html.light body::before{animation:none}.card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
 .card,.stat,.row,.msg{min-width:0}.stat b{overflow-wrap:anywhere}
+#qf #qs,#qf #pic{width:46px;flex:none;display:grid;place-items:center;padding:0}#qs svg{pointer-events:none}#qs:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -324,7 +325,7 @@ const QA=[
 ["akurasi akurat prediksi peluang","Cara membaca akurasi?","How to read accuracy?","Akurasi arah historis adalah hasil uji masa lalu, bukan peluang prediksi hari ini benar. Sekitar 50 persen setara lempar koin.","Historical direction accuracy is a test on the past, not the chance today's forecast is right. Around 50 percent is a coin flip."],
 ["demo pemula belajar mulai","Pemula mulai dari mana?","Where should a beginner start?","Pelajari istilah dasar, latihan di akun demo, catat di menu Jurnal trading, dan cek legalitas broker di Bappebti sebelum menyetor uang.","Learn the basics, practise on a demo account, record trades in the Trading journal, and check a broker is legally registered before depositing."]];
 el("qt").textContent="MARKETWISE AI";
-el("q").placeholder=en?"Ask anything...":"Tanya apa saja...";el("q").setAttribute("aria-label",el("q").placeholder);el("qs").textContent=en?"Ask":"Tanya";el("q").maxLength=1000;
+el("q").placeholder=en?"Ask anything...":"Tanya apa saja...";el("q").setAttribute("aria-label",el("q").placeholder);el("qs").innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>';el("qs").setAttribute("aria-label",en?"Send":"Kirim");el("q").maxLength=1000;
 const add=(t,c)=>{const d=document.createElement("div");d.className="msg "+c;d.textContent=t;el("log").appendChild(d);d.scrollIntoView({block:"nearest"});return d};
 function find(text){const t=" "+text.toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";let best,score=0;QA.forEach(x=>{const n=x[0].split(" ").filter(k=>t.includes(" "+k+" ")).length;if(n>score){score=n;best=x}});return best}
 function ask(text,x=find(text)){add(text,"me");add(/\b(beli|jual|buy|sell|naik atau turun)\b/i.test(text)?(en?"I can't tell you to buy or sell. Check the analysis page and decide your own risk.":"Saya tidak bisa menyuruh beli atau jual. Lihat halaman analisis dan tentukan risikomu sendiri."):x?x[en?4:3]:(en?"No answer for that yet. Try one of the topics above.":"Belum ada jawaban untuk itu. Coba salah satu topik di atas."),"")}
